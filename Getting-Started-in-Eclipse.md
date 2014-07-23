@@ -6,7 +6,7 @@
 ![Gradle IDE](http://storage9.static.itmages.com/i/14/0717/h_1405614468_2863647_d222072525.png)
 1. Restart Eclipse when prompted
 1. File->Import, then "Gradle Project".  
-![Import gradle project](http://storage8.static.itmages.com/i/14/0717/s_1405614458_4012480_b587d8f210.png)
+![Import gradle project](http://pix.toile-libre.org/?img=1406133478.png)
 1. Navigate to marklogic-samplestack/appserver/java-spring, then click "Build Model"
 1. Select the project that results.  Your new workbench should look like this:
 ![New workbench](http://storage7.static.itmages.com/i/14/0717/h_1405614455_5211331_dddd56aaa8.png)
