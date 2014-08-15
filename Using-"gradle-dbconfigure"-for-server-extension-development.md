@@ -1,5 +1,7 @@
-When you're developing MarkLogic extensions, it's convenient to have them installed on the server automatically.  The `gradle dbConfigure` command knows what has changed in the database directory between runs, so if you edit, for example, `/database/options/questions.json` and then run `gradle dbconfigure`, just that file will be uploaded to the MarkLogic server.
+When you're developing MarkLogic extensions, it's convenient to have them installed on MarkLogic Server automatically. The `gradle dbconfigure` command can detect changes in the `database` directory between runs. For example, if you edit `database/options/questions.json` and then run `gradle dbconfigure`, only that file is uploaded to MarkLogic Server.
 
-If you want even to avoid having to run the gradle command, it's possible to put it into a bash loop.  I find that this command, running in a shell, makes server configuration and extension simply a matter of editing and saving your file, and watching test output:
-
-```while true; do gradle dbconfigure ; sleep 5; done```
+To upload changes automatically every 5 seconds without explicitly running `gradle dbconfigure`, run the following command in a shell:
+```bash
+while true; do gradle dbconfigure ; sleep 5; done
+```
+With this running in the background, server configuration and extension is simply a matter of editing and saving your file, and then watching test output.
