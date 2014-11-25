@@ -1,4 +1,4 @@
-In the Java middle tier, runtime credentials for MarkLogic database connections are all stored in gradle.properties.  You can change these values, but depending on when and what you do, various different sorts of things will go wrong.  For the time being, better methods for securing the app are left as an exercies.
+In the Java middle tier, runtime credentials for MarkLogic database connections are all stored in gradle.properties.  You can change these values, but depending on when and what you do, various different sorts of things will go wrong.  For the time being, better methods for securing the app are left as an exercise.
 
 There are four sets of usernames/passwords in use in Samplestack. These are distinct from the end-user application accounts of joeUser and maryAdmin.
 
