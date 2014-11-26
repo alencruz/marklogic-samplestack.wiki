@@ -1,4 +1,4 @@
-1. Install [Eclipse](http://www.eclipse.org/downloads/) This guide uses Luna.
+1. Install [Eclipse](http://www.eclipse.org/downloads/). This guide uses Luna.
 1. Look for [STS](https://spring.io/tools/sts/all)
 1. Use the link for STS within Luna.  Help->Install Software, Add Repository
 1. Select "Gradle IDE" from the available options.
