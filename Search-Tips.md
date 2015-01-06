@@ -1,4 +1,4 @@
-**This page lists all in-product Search Tips, in table form, indicating the release where each tip becomes valid.**
+*This page lists all in-product Search Tips, in table form, indicating the release where each tip becomes valid.*
 
 Category|Tip|EA3|8.0-1|Future
 --------|---|---|-----|------
