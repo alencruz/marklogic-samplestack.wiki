@@ -39,8 +39,6 @@ QnA Doc Page||||
  |Vote Down button|Enabled|Vote this down|
  |Vote Up button|Disabled|You can not change your vote|
  |Vote Down button|Disabled|You can not change your vote|
- |Newest tab||Sort answers by time (most recent first)|
- |Votes tab||Sort answers by votes (highest total first)|
  |Accept Answer button||Accept this answer|
  ||||
 Common Elements (used in multiple places)||||
