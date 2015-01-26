@@ -8,7 +8,7 @@ tags||||
 strings||||
  |aString|X||
  |string1 AND string2|X||
- |"a specific phrase"|X||
+ |"a phrase"|X||
 wildcard string||||
  |aString*|X||
 title||||
