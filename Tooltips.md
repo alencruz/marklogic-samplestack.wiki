@@ -16,9 +16,9 @@ Sidebar/Filters||||
  |To Date field||Constrain results to entries ending on selected date|
  |Date Histogram||Constrain results to selected dates. Drag to select a date range.|
  |Tag Search box||Search all available tags|
- |Tag (checkbox)||Constrain results to selected tag|
- |Tag (other than checkbox)||Show tags related to this tag|
- |Related Tag||Perform new search for only this tag|
+ |Tag (checkbox)||Constrain results to selected tag|For 8.0-1, this tooltip should apply to checkbox and label
+ |Tag (other than checkbox)||Show tags related to this tag|Deferred until 8.0-2
+ |Related Tag||Perform new search for only this tag|Deferred until 8.0-2
  |More Tags button||View all available tags|
 More Tags Dialog||||
  |Tag Search box||Search for an available tag|
