@@ -71,29 +71,39 @@ Samplestack's main search all goes through rawSearch():
 ```
 packatge com.marklogic.samplestack.dbclient;
 public class MarkLogicQnAService  {
-
+...
   public ObjectNode rawSearch(ClientRole role, ObjectNode structuredQuery,
 			long start, DateTimeZone userTimeZone) {
+  ...
   }
+}
 ```
 
 This method is responsible for passing a structured query object, send from the browser as a JSON object, to the MarkLogic Client API.  (It also does some fancy work with dates and facets).
 
 Inside that method you'll see how a Java client constructs a query and sends it to MarkLogic:
 
+* make queries with a QueryManager, and use a DocumentManager for bulk query.
 ```
-QueryManager queryManager = clients.get(role).newQueryManager();   // make queries with a QueryManager
-JSONDocumentManager docMgr = clients.get(role).newJSONDocumentManager();  // bulk query needs a DocumentManager
+QueryManager queryManager = clients.get(role).newQueryManager(); 
+JSONDocumentManager docMgr = clients.get(role).newJSONDocumentManager();
+```
 
-// make a query definition, bound to the persisted options, from the structured query object
+* make a query definition, bound to the persisted options, from the structured query object
+```
 RawQueryDefinition qdef = queryManager.newRawStructuredQueryDefinition(
   new JacksonHandle(docNode), QUESTIONS_OPTIONS);
+```
 
-// set a response transform (also stored on the server)
+* set a response transform (also stored on the server)
+```
 ServerTransform responseTransform = new ServerTransform(SEARCH_RESPONSE_TRANSFORM);
 qdef.setResponseTransform(responseTransform);
+```
 
-// Make a handle to carry the response
+* Make a handle to encapsulate a JSON response from the search, and run it.
+
+```
 JacksonHandle responseHandle = new JacksonHandle();
 DocumentPage docPage = null;
 try {
@@ -101,9 +111,11 @@ try {
 } catch (com.marklogic.client.FailedRequestException ex) {
   throw new SamplestackSearchException(ex);
 }
-// get a JSON node view of the response.
+```
+
+* Now get a JSON node view of the response and do things with it.
+```
 ObjectNode responseNode = (ObjectNode) responseHandle.get();
-		
 ```
 
 This is the main interaction, and a non-trivial one, between a Java Client and MarkLogic search.
