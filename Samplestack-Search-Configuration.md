@@ -3,7 +3,7 @@ The search capabilities in Samplestack, as documented in
 is powered by the MarkLogic Search API.  This page describes how the Search API is configured to support
 Samplestack's search scenarios, how Samplestack accesses the Search API, and how the build process configures MarkLogic's runtime search capabilities.
 
-So, in short, the Java Middle tier talks to an instance of the MarkLogic REST API, (by default on localhost, port 8006).  This REST API instance, accessed from Java, can be configured and extended as part of the build process.  One such extension is to store a set of "Search Options" on the server that can be accessed by name as part of a runtime search.  These configurations and extensions are updated in the Java stack as part of the `./gradlew dbconfigure` task.
+In short, the Java Middle tier talks to an instance of the MarkLogic REST API, (by default on localhost, port 8006).  This REST API instance, accessed from Java, can be configured and extended as part of the build process.  One such extension is to store a set of "Search Options" on the server that can be accessed by name as part of a runtime search.  These configurations and extensions are updated in the Java stack as part of the `./gradlew dbconfigure` task.
 
 # Options
 
@@ -13,23 +13,23 @@ Samplestack uses several such "Search Options" files, contained at `/database/op
 
 First, this file contains "constraints."  The name of each constraint translates to a prefix you can use in the Search Bar in Samplestack.
 
-* askedBy, answeredBy, commentedBy, id.  These three constraints work the same way.  Each one describes a "path-index" which limits the search to the values within a particular part of the JSON document.  Each of these constraints is backed by a range index, which means that Samplestack can find documents by these criteria very quickly, and could do sorting and comparison operations and facets on them too as needed.
+* askedBy, answeredBy, commentedBy, id.  Each of these constraints describes a "path-index" which limits the search to the values within a particular part of the JSON document.  Each of these constraints is backed by a range index, which means that Samplestack can find documents by these criteria very quickly, and could also do sorting and comparison operations and facets on them as needed.
 
-* user, userName, id, resolved  These constraints are configured simply to look for a JSON property called "displayName", "userName" or "id" and search for exact matches.  It's a so-called value query, which matches the exact value of a particular property, rather than, say, a word within that value.  value-query is supported by MarkLogic's universal index, and is available out-of-the box on whatever you ingest.
+* user, userName, id, resolved.  These constraints are configured simply to look for a JSON property called "displayName", "userName" or "id" and search for exact matches.  It's a so-called value query, which matches the exact value of a particular property, rather than, say, a word within that value.  value-query is supported by MarkLogic's universal index, and is available out-of-the box on whatever you ingest.
 
 * votes, answers.  These constraints are backed by range indexes, and hence support GT and LE operators, and can be used in sorting.  The sorting configuration is also in this file, but further down.
 
-* tag  This is a contraint for searching on the "tag" JSON property, but it's also configured for facet resolution.  This means that searches will return unique values and frequencies across this value.
+* tag  This is a contraint for searching on the "tag" JSON property, but it's also configured for facet resolution.  This means that searches will return unique values and frequencies across this property.
 
 ## Operators
 
-The "operator" section of Search Options defines, in this application, the sort configurations.  Although Samplestack provides controls for these states, you can also activate them in a Search box.  The three sort states presented for Samplestack searches are by 'relevance', 'vote count' and 'lastActivityDate' which records the last activity on a QnADocument.
+The "operator" section of the Samplestack Search Options defines the sort configurations.  The three sort states presented for Samplestack searches are by 'relevance', 'vote count' and 'lastActivityDate' which records the last activity on a QnADocument.  Although Samplestack provides controls for these states, you can also activate them in a Search box.
 
 ## Term
 
 The default search, where you don't use a prefix, is configured here.  In Samplestack we use a so-called field, which is a slightly more complex object that combines and weights various parts of the document to influence relevance.  This field is configured as part of the database setup, and as such is in `/database/database-properties.json`:
 
-```
+```json
 {
             "field-name": "default-samplestack-search",
             "field-path": [
@@ -54,22 +54,22 @@ The default search, where you don't use a prefix, is configured here.  In Sample
         }
 ```
 
-This field configuration assigns various weights to text depending on whether its in a question body, a title, in the text of an answer, or in a comment.
+This field configuration assigns various weights to text depending on whether its in a question body, a title, the text of an answer, or a comment.
 
 ## Result Transform
 
-The configuration of the Search snippets is also here in the Search Options.  the "transform-results" section provides some ways to generate basic snippets out of the box.  Customization is also an option.
+The Search Options include configuration of the Search snippets.  The "transform-results" section provides some ways to generate basic snippets out of the box.  Customization is also an option.
 
 # Indexes
 
-As part of `dbconfigure`, gradle also uploads a configuration for the database from `/database/database-properties.json`.  This defines range indexes, which will be created as soon as this file is processed by the Management API.  Each range index from the above section has a correlation in the database-properties.json.  You don't need one for value-query, but for range queries you most certainly do.
+As part of `dbconfigure`, gradle uploads a configuration for the database from `/database/database-properties.json`.  This defines range indexes, which will be created as soon as this file is processed by the Management API.  Each range index from the above section has a correlation in the database-properties.json. The value query constraints like "userName" do not require an index, but range constraints such as "votes" do. 
 
 # Samplestack's Searches
 
 Samplestack's main search all goes through rawSearch():
 
-```
-packatge com.marklogic.samplestack.dbclient;
+```java
+package com.marklogic.samplestack.dbclient;
 public class MarkLogicQnAService  {
 ...
   public ObjectNode rawSearch(ClientRole role, ObjectNode structuredQuery,
@@ -79,31 +79,30 @@ public class MarkLogicQnAService  {
 }
 ```
 
-This method is responsible for passing a structured query object, send from the browser as a JSON object, to the MarkLogic Client API.  (It also does some fancy work with dates and facets).
+This method is responsible for passing a structured query object, sent from the browser as a JSON object, to the MarkLogic Client API.  (It also does some fancy work with dates and facets).
 
 Inside that method you'll see how a Java client constructs a query and sends it to MarkLogic:
 
-* make queries with a QueryManager, and use a DocumentManager for bulk query.
-```
+* You need a QueryManager to construct a query, and a DocumentManager to retrieve the documents that match a query.
+```java
 QueryManager queryManager = clients.get(role).newQueryManager(); 
 JSONDocumentManager docMgr = clients.get(role).newJSONDocumentManager();
 ```
 
-* make a query definition, bound to the persisted options, from the structured query object
-```
+* Create a query definition, bound to query options stored on MarkLogic, from the structured query object.
+```java
 RawQueryDefinition qdef = queryManager.newRawStructuredQueryDefinition(
   new JacksonHandle(docNode), QUESTIONS_OPTIONS);
 ```
 
-* set a response transform (also stored on the server)
-```
+* Set a response transform (also stored on MarkLogic).
+```java
 ServerTransform responseTransform = new ServerTransform(SEARCH_RESPONSE_TRANSFORM);
 qdef.setResponseTransform(responseTransform);
 ```
 
-* Make a handle to encapsulate a JSON response from the search, and run it.
-
-```
+* Create a handle to encapsulate a JSON response from the search, and perform the search.
+```java
 JacksonHandle responseHandle = new JacksonHandle();
 DocumentPage docPage = null;
 try {
@@ -113,8 +112,8 @@ try {
 }
 ```
 
-* Now get a JSON node view of the response and do things with it.
-```
+* Get a JSON node view of the response and do things with it.
+```java
 ObjectNode responseNode = (ObjectNode) responseHandle.get();
 ```
 
