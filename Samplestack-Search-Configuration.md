@@ -1,9 +1,7 @@
-*In Progress*
-
-The search in Samplestack, as supported here
+The search capabilities in Samplestack, as documented in 
 [Search Tips](https://github.com/marklogic/marklogic-samplestack/wiki/Search-Tips)
 is powered by the MarkLogic Search API.  This page describes how the Search API is configured to support
-this search scenario, how Samplestack accesses the Search API, and how the build process configures MarkLogic's runtime search capabilities.
+Samplestack's search scenarios, how Samplestack accesses the Search API, and how the build process configures MarkLogic's runtime search capabilities.
 
 So, in short, the Java Middle tier talks to an instance of the MarkLogic REST API, (by default on localhost, port 8006).  This REST API instance, accessed from Java, can be configured and extended as part of the build process.  One such extension is to store a set of "Search Options" on the server that can be accessed by name as part of a runtime search.  These configurations and extensions are updated in the Java stack as part of the `./gradlew dbconfigure` task.
 
@@ -65,3 +63,47 @@ The configuration of the Search snippets is also here in the Search Options.  th
 # Indexes
 
 As part of `dbconfigure`, gradle also uploads a configuration for the database from `/database/database-properties.json`.  This defines range indexes, which will be created as soon as this file is processed by the Management API.  Each range index from the above section has a correlation in the database-properties.json.  You don't need one for value-query, but for range queries you most certainly do.
+
+# Samplestack's Searches
+
+Samplestack's main search all goes through rawSearch():
+
+```
+packatge com.marklogic.samplestack.dbclient;
+public class MarkLogicQnAService  {
+
+  public ObjectNode rawSearch(ClientRole role, ObjectNode structuredQuery,
+			long start, DateTimeZone userTimeZone) {
+  }
+```
+
+This method is responsible for passing a structured query object, send from the browser as a JSON object, to the MarkLogic Client API.  (It also does some fancy work with dates and facets).
+
+Inside that method you'll see how a Java client constructs a query and sends it to MarkLogic:
+
+```
+QueryManager queryManager = clients.get(role).newQueryManager();   // make queries with a QueryManager
+JSONDocumentManager docMgr = clients.get(role).newJSONDocumentManager();  // bulk query needs a DocumentManager
+
+// make a query definition, bound to the persisted options, from the structured query object
+RawQueryDefinition qdef = queryManager.newRawStructuredQueryDefinition(
+  new JacksonHandle(docNode), QUESTIONS_OPTIONS);
+
+// set a response transform (also stored on the server)
+ServerTransform responseTransform = new ServerTransform(SEARCH_RESPONSE_TRANSFORM);
+qdef.setResponseTransform(responseTransform);
+
+// Make a handle to carry the response
+JacksonHandle responseHandle = new JacksonHandle();
+DocumentPage docPage = null;
+try {
+  docPage = docMgr.search(qdef, start, responseHandle);
+} catch (com.marklogic.client.FailedRequestException ex) {
+  throw new SamplestackSearchException(ex);
+}
+// get a JSON node view of the response.
+ObjectNode responseNode = (ObjectNode) responseHandle.get();
+		
+```
+
+This is the main interaction, and a non-trivial one, between a Java Client and MarkLogic search.
