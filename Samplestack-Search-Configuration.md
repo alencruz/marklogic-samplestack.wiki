@@ -3,11 +3,11 @@ The search capabilities in Samplestack, as documented in
 is powered by the MarkLogic Search API.  This page describes how the Search API is configured to support
 Samplestack's search scenarios, how Samplestack accesses the Search API, and how the build process configures MarkLogic's runtime search capabilities.
 
-In short, the Java Middle tier talks to an instance of the MarkLogic REST API, (by default on localhost, port 8006).  This REST API instance, accessed from Java, can be configured and extended as part of the build process.  One such extension is to store a set of "Search Options" on the server that can be accessed by name as part of a runtime search.  These configurations and extensions are updated in the Java stack as part of the `./gradlew dbconfigure` task.
+In short, the Java Middle tier talks to an instance of the MarkLogic REST API, (by default on localhost, port 8006).  This REST API instance, accessed from Java, can be configured and extended as part of the build process.  One such extension is to store a set of "Query Options" on the server that can be accessed by name as part of a runtime search.  These configurations and extensions are updated in the Java stack as part of the `./gradlew dbconfigure` task.
 
 # Options
 
-Samplestack uses several such "Search Options" files, contained at `/database/options`.  The main search configuration is in the one called `questions.json`.  You don't have to do any application-level configuration to take advantage of MarkLogic Search capabilities -- you just have to understand where to find your data and what kind of search you expect from it.
+Samplestack uses several such "Query Options" files, contained at `/database/options`.  The main search configuration is in the one called `questions.json`.  You don't have to do any application-level configuration to take advantage of MarkLogic Search capabilities -- you just have to understand where to find your data and what kind of search you expect from it.
 
 ## Constraints
 
@@ -15,7 +15,7 @@ First, this file contains "constraints."  The name of each constraint translates
 
 * askedBy, answeredBy, commentedBy, id.  Each of these constraints describes a "path-index" which limits the search to the values within a particular part of the JSON document.  Each of these constraints is backed by a range index, which means that Samplestack can find documents by these criteria very quickly, and could also do sorting and comparison operations and facets on them as needed.
 
-* user, userName, id, resolved.  These constraints are configured simply to look for a JSON property called "displayName", "userName" or "id" and search for exact matches.  It's a so-called value query, which matches the exact value of a particular property, rather than, say, a word within that value.  value-query is supported by MarkLogic's universal index, and is available out-of-the box on whatever you ingest.
+* user, userName, id, resolved.  These constraints are configured simply to look for a JSON property called "displayName", "userName" or "id" and search for exact matches.  These constraints, when invoked, will generate value queries, which match the exact value of a particular property, rather than, say, a word within that value.  value-query is supported by MarkLogic's universal index, and is available out-of-the box on whatever you ingest.
 
 * votes, answers.  These constraints are backed by range indexes, and hence support GT and LE operators, and can be used in sorting.  The sorting configuration is also in this file, but further down.
 
@@ -23,13 +23,24 @@ First, this file contains "constraints."  The name of each constraint translates
 
 ## Operators
 
-The "operator" section of the Samplestack Search Options defines the sort configurations.  The three sort states presented for Samplestack searches are by 'relevance', 'vote count' and 'lastActivityDate' which records the last activity on a QnADocument.  Although Samplestack provides controls for these states, you can also activate them in a Search box.
+The "operator" section of the Samplestack Query Options defines the sort configurations.  The three sort states presented for Samplestack searches are by 'relevance', 'vote count' and 'lastActivityDate' which records the last activity on a QnADocument.  Although Samplestack provides controls for these states, you can also activate them in a search box.
 
 ## Term
 
-The default search, where you don't use a prefix, is configured here.  In Samplestack we use a so-called field, which is a slightly more complex object that combines and weights various parts of the document to influence relevance.  This field is configured as part of the database setup, and as such is in `/database/database-properties.json`:
+The JSON property "term" configures how a search term works by default, that is, when you don't use a prefix.  
 
-```json
+```
+{...
+"term": {...
+            "default": {"word":
+                {"field":{"name":"default-samplestack-search"}}}
+        }
+... }
+```
+
+To refine how the questions and answers are searched, in Samplestack we use a "field" to back the default search.  A field is a MarkLogic construct that groups terms and weightings from various parts of a document into one named search criterion.   This field is configured as part of the database setup, and as such is in `/database/database-properties.json`:
+
+```
 {
             "field-name": "default-samplestack-search",
             "field-path": [
@@ -58,7 +69,16 @@ This field configuration assigns various weights to text depending on whether it
 
 ## Result Transform
 
-The Search Options include configuration of the Search snippets.  The "transform-results" section provides some ways to generate basic snippets out of the box.  Customization is also an option.
+The Search Options include configuration of the Search snippets.  The "transform-results" section provides some ways to generate basic snippets out of the box.  Customization is also an option, but Samplestack uses some built-in parameters to tune the size and content of search matches.
+
+Together:
+```
+            "max-snippet-chars":100,
+            "max-matches":4,
+            "per-match-tokens":12,
+            "preferred-matches":{"json-property":["text","title"]}
+```
+means "prefer text from 'title' and 'text' properties, include at most 4 matches per document in a snippet.  Each match should have at most 12 tokens (= words), and the maximum length of a snippet is 100 characters.
 
 # Indexes
 
@@ -89,7 +109,8 @@ QueryManager queryManager = clients.get(role).newQueryManager();
 JSONDocumentManager docMgr = clients.get(role).newJSONDocumentManager();
 ```
 
-* Create a query definition, bound to query options stored on MarkLogic, from the structured query object.
+* Create a query definition which is bound to query options stored on MarkLogic.  The query used here (docNode) came from a structured query object, which in Samplestack came originally from the browser application.
+
 ```java
 RawQueryDefinition qdef = queryManager.newRawStructuredQueryDefinition(
   new JacksonHandle(docNode), QUESTIONS_OPTIONS);
