@@ -29,18 +29,17 @@ The "operator" section of the Samplestack Query Options defines the sort configu
 
 The JSON property "term" configures how a search term works by default, that is, when you don't use a prefix.  
 
-```
-{...
-"term": {...
+```json
+{"term": {
             "default": {"word":
                 {"field":{"name":"default-samplestack-search"}}}
         }
-... }
+}
 ```
 
 To refine how the questions and answers are searched, in Samplestack we use a "field" to back the default search.  A field is a MarkLogic construct that groups terms and weightings from various parts of a document into one named search criterion.   This field is configured as part of the database setup, and as such is in `/database/database-properties.json`:
 
-```
+```json
 {
             "field-name": "default-samplestack-search",
             "field-path": [
@@ -72,7 +71,7 @@ This field configuration assigns various weights to text depending on whether it
 The Search Options include configuration of the Search snippets.  The "transform-results" section provides some ways to generate basic snippets out of the box.  Customization is also an option, but Samplestack uses some built-in parameters to tune the size and content of search matches.
 
 Together:
-```
+```json
             "max-snippet-chars":100,
             "max-matches":4,
             "per-match-tokens":12,
