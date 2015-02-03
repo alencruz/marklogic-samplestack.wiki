@@ -5,7 +5,7 @@ MarkLogic QA team has tested the following versions as of January 2015
 
  | RHEL 6.4 | WIn 7 (64 Bit) | Mac 10.8
 ------------ | -------- | -------------- | --------
-node | v0.10.33 | v0.10.34 | v0.10.33
+node | v0.10.33 | v0.10.33 | v0.10.33
 npm | 1.4.28 | 2.1.0 | 1.4.28
 bower | 1.3.12 | 1.3.12 | 1.3.12
 gulp | 3.8.10 | 3.8.10 | 3.8.10
