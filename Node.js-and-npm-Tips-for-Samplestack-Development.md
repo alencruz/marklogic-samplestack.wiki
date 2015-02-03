@@ -26,6 +26,10 @@ If that is done (or not possible), and there is any history of errors on `npm in
 
 Some specific workarounds that have been known to work include:
 
+### For Windows file-system errors (EPERM, ENOENT, and others)
+
+If you receive EPERM, ENOENT or other Node.js-reported errors when it is trying to read/write/delete files during processing, **disable real-time virus protection on the marklogic-samplestack directory**.
+
 ### For `npm install`
 
 Sometimes a network or file- system "glitch" can, unfortunately wreak havoc on having the necessary dependencies installed.
