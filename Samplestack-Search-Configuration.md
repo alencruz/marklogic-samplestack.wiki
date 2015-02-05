@@ -1,6 +1,6 @@
 The search capabilities in Samplestack, as documented in 
-[Search Tips](https://github.com/marklogic/marklogic-samplestack/wiki/Search-Tips)
-is powered by the MarkLogic Search API.  This page describes how the Search API is configured to support
+[Search Tips](https://github.com/marklogic/marklogic-samplestack/wiki/Search-Tips),
+are powered by the MarkLogic Search API.  This page describes how the Search API is configured to support
 Samplestack's search scenarios, how Samplestack accesses the Search API, and how the build process configures MarkLogic's runtime search capabilities.
 
 In short, the Java Middle tier talks to an instance of the MarkLogic REST API, (by default on localhost, port 8006).  This REST API instance, accessed from Java, can be configured and extended as part of the build process.  One such extension is to store a set of "Query Options" on the server that can be accessed by name as part of a runtime search.  These configurations and extensions are updated in the Java stack as part of the `./gradlew dbconfigure` task.
