@@ -85,7 +85,7 @@ As part of `dbconfigure`, gradle uploads a configuration for the database from `
 
 # Samplestack's Searches
 
-Samplestack's main search all goes through rawSearch():
+Samplestack's main search all goes through `rawSearch()`:
 
 ```java
 package com.marklogic.samplestack.dbclient;
@@ -100,7 +100,7 @@ public class MarkLogicQnAService  {
 
 This method is responsible for passing a structured query object, sent from the browser as a JSON object, to the MarkLogic Client API.  (It also does some fancy work with dates and facets).
 
-Inside that method you'll see how a Java client constructs a query and sends it to MarkLogic:
+Below we traverse the body of this method to see how a Java client constructs a query and sends it to MarkLogic:
 
 * You need a QueryManager to construct a query, and a DocumentManager to retrieve the documents that match a query.
 ```java
@@ -137,4 +137,14 @@ try {
 ObjectNode responseNode = (ObjectNode) responseHandle.get();
 ```
 
-This is the main interaction, and a non-trivial one, between a Java Client and MarkLogic search.
+This is the main interaction, and a non-trivial one, between a Java Client and MarkLogic search.  The middle tier however doesn't do much; it brokers, but largely leaves alone, query objects ferried from the UI in the browser application all the way to a configured search scenario in MarkLogic.
+
+
+# Further Reading
+
+[Search Developer's Guide](http://docs.marklogic.com/guide/search-dev) How to make MarkLogic hum.
+
+[REST Application Developer's Guide](http://docs.marklogic.com/guide/rest-dev) For JSON query options reference, understanding REST calls to MarkLogic
+
+[Java Application Developer's Guide](http://docs.marklogic.com/guide/java) The reference for building applications with the Java API.
+
