@@ -43,7 +43,7 @@ QnA Doc Page||||
  ||||
 Common Elements (used in multiple places)||||
  ||||
-Paging Control (all)||||
+Paging Control (all)   _**All pagination control tooltips are deferred until further notice, as per https://github.com/marklogic/marklogic-samplestack/issues/480#issuecomment-75671615**_||||
  |Previous Page|Enabled|Previous page|
  |Next Page|Enabled|Next page|
  |Page Number||Go to page \<n\>|Replace \<n\> with page number
