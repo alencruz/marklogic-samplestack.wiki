@@ -7,7 +7,7 @@ As of the last time this document was updated, the most recent, stable versions 
 |pkg |version |
 |---|---|
 |node|0.10.33|
-|npm|2.1.10|
+|npm|2.1.11|
 
 MarkLogic recommends that developers who *can* install specific versions use recent releases of both.
 
